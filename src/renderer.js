@@ -180,7 +180,8 @@ export function renderKonvaPage(
       }),
     );
 
-    legendGroup.add(
+    // add the header bottom line
+    layer.add(
       new Konva.Line({
         points: [
           MARGIN_PX,
