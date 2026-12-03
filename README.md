@@ -4,4 +4,4 @@ Create a printable sticker reward chart in your browser. Customize the chart tit
 
 ## Try it
 
-**GitHub Pages:** _Add the link here once GitHub Pages is set up._
+**GitHub Pages:** [Sticker Chart](https://t-reimer.github.io/Sticker-Chart-Generator/)
