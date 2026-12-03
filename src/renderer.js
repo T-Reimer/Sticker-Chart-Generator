@@ -11,8 +11,6 @@ export function renderKonvaPage(
 ) {
   const Konva = globalThis.Konva;
   const { pageW, pageH, diameterPx, radiusPx, startX } = layout;
-  const isFirstPage = pageData.pageNumber === 1;
-
   const stage = new Konva.Stage({
     container: containerEl,
     width: Math.round(pageW * scale),
@@ -50,8 +48,8 @@ export function renderKonvaPage(
   const titleText = (state.title || "Sticker Reward Chart").trim();
   const rewardWord = (state.rewardLabel || "TREAT").trim().toUpperCase();
 
-  if (isFirstPage) {
-    // Page 1 Full Header (y = 48 to y = 163)
+  {
+    // Full header (y = 48 to y = 163)
     const compactHeader = !state.showName;
     const titleNode = new Konva.Text({
       x: MARGIN_PX,
@@ -70,7 +68,7 @@ export function renderKonvaPage(
     // Optional Child Name Line under the title on the left
     if (state.showName) {
       const nameVal = (state.name || "").trim();
-      const lineWidth = layout.isLandscape ? 190 : 150;
+      const lineWidth = layout.isLandscape ? 250 : 200;
       const labelWidth = 52;
       const blockX = MARGIN_PX;
       const baselineY = MARGIN_PX + 80;
@@ -119,12 +117,18 @@ export function renderKonvaPage(
     }
 
     // Legend aligned to the right of the name line
-    const keyY = compactHeader ? MARGIN_PX + 4 : MARGIN_PX + 42;
-    const keyX = pageW - MARGIN_PX - 220;
-    layer.add(
+    const keyY = MARGIN_PX;
+    const keyX = pageW - MARGIN_PX - 200;
+
+    const legendGroup = new Konva.Group();
+    layer.add(legendGroup);
+    legendGroup.x(keyX);
+    legendGroup.y(keyY);
+
+    legendGroup.add(
       new Konva.Circle({
-        x: keyX + 8,
-        y: keyY + 10,
+        x: 8,
+        y: 10,
         radius: 8,
         fill: "#f8fafc",
         stroke: "#94a3b8",
@@ -132,10 +136,10 @@ export function renderKonvaPage(
         dash: [3, 2],
       }),
     );
-    layer.add(
+    legendGroup.add(
       new Konva.Text({
-        x: keyX + 22,
-        y: keyY + 3,
+        x: 22,
+        y: 3,
         text: "= 1 Sticker",
         fontSize: 12.5,
         fontFamily: "Inter, sans-serif",
@@ -144,30 +148,30 @@ export function renderKonvaPage(
       }),
     );
 
-    layer.add(
+    legendGroup.add(
       new Konva.Circle({
-        x: keyX + 110,
-        y: keyY + 10,
+        x: 110,
+        y: 10,
         radius: 9,
         fill: "#fef3c7",
         stroke: "#f59e0b",
         strokeWidth: 2,
       }),
     );
-    layer.add(
+    legendGroup.add(
       new Konva.Star({
-        x: keyX + 110,
-        y: keyY + 10,
+        x: 110,
+        y: 10,
         numPoints: 5,
         innerRadius: 2.8,
         outerRadius: 6,
         fill: "#f59e0b",
       }),
     );
-    layer.add(
+    legendGroup.add(
       new Konva.Text({
-        x: keyX + 125,
-        y: keyY + 3,
+        x: 125,
+        y: 3,
         text: rewardWord ? `= ${rewardWord}` : "= Reward",
         fontSize: 12.5,
         fontFamily: "Inter, sans-serif",
@@ -176,24 +180,7 @@ export function renderKonvaPage(
       }),
     );
 
-    if (totalPages > 1) {
-      layer.add(
-        new Konva.Text({
-          x: pageW - MARGIN_PX - 110,
-          y: compactHeader ? MARGIN_PX + 30 : MARGIN_PX + 81,
-          width: 110,
-          align: "right",
-          text: `Page 1 of ${totalPages}`,
-          fontSize: 12,
-          fontFamily: "Inter, sans-serif",
-          fontStyle: "600",
-          fill: "#64748b",
-        }),
-      );
-    }
-
-    // Keep the first page compact when the name line is hidden.
-    layer.add(
+    legendGroup.add(
       new Konva.Line({
         points: [
           MARGIN_PX,
@@ -203,47 +190,6 @@ export function renderKonvaPage(
         ],
         stroke: "#e2e8f0",
         strokeWidth: 2,
-      }),
-    );
-  } else {
-    // Continuation Page Compact Header (y = 48 to y = 92)
-    layer.add(
-      new Konva.Text({
-        x: MARGIN_PX,
-        y: MARGIN_PX + 4,
-        width: pageW - MARGIN_PX * 2 - 120,
-        text:
-          state.name && state.showName
-            ? `${titleText} (${state.name.trim()})`
-            : titleText,
-        fontSize: 16,
-        fontFamily: "Inter, sans-serif",
-        fontStyle: "bold",
-        fill: "#334155",
-        ellipsis: true,
-        wrap: "none",
-      }),
-    );
-
-    layer.add(
-      new Konva.Text({
-        x: pageW - MARGIN_PX - 115,
-        y: MARGIN_PX + 6,
-        width: 115,
-        align: "right",
-        text: `Page ${pageData.pageNumber} of ${totalPages}`,
-        fontSize: 13,
-        fontFamily: "Inter, sans-serif",
-        fontStyle: "600",
-        fill: "#64748b",
-      }),
-    );
-
-    layer.add(
-      new Konva.Line({
-        points: [MARGIN_PX, 84, pageW - MARGIN_PX, 84],
-        stroke: "#e2e8f0",
-        strokeWidth: 1.5,
       }),
     );
   }
@@ -273,8 +219,7 @@ export function renderKonvaPage(
       startX +
       ((layout.cols - row.spots.length) * (diameterPx + layout.spacingPx)) / 2;
     row.spots.forEach((spot) => {
-      const cx =
-        rowStartX + spot.colIndex * (diameterPx + layout.spacingPx);
+      const cx = rowStartX + spot.colIndex * (diameterPx + layout.spacingPx);
 
       if (spot.isReward) {
         // Gold Reward Milestone Circle

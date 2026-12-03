@@ -104,8 +104,8 @@ export function buildPaginatedLayout(state) {
 
       pageIndex += 1;
       currentPageRows = [];
-      // Continuation pages use a compact header (y = 48..92), grid starts at y = 104
-      curY = 104;
+      // Every page uses the full header, so keep the grid aligned across pages.
+      curY = state.showName ? 175 : 131;
 
       if (startsNewStageOnNextPage) {
         rowDesc.topStageDivider = true;

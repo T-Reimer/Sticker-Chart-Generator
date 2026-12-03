@@ -13,7 +13,7 @@ export function createDefaultState() {
   const defaultDiameter = 1;
   return {
     orientation: "landscape",
-    title: "Super Potty Star Chart!",
+    title: "Super Star Chart",
     name: "",
     showName: true,
     diameterIn: defaultDiameter,
