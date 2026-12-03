@@ -8,6 +8,7 @@ export function renderKonvaPage(
   totalPages,
   scale,
   state,
+  backgroundImage,
 ) {
   const Konva = globalThis.Konva;
   const { pageW, pageH, diameterPx, radiusPx, startX } = layout;
@@ -32,18 +33,30 @@ export function renderKonvaPage(
     }),
   );
 
-  // Subtle outer border frame inside margins
-  layer.add(
-    new Konva.Rect({
-      x: MARGIN_PX - 12,
-      y: MARGIN_PX - 12,
-      width: pageW - (MARGIN_PX - 12) * 2,
-      height: pageH - (MARGIN_PX - 12) * 2,
-      stroke: "#e2e8f0",
-      strokeWidth: 1.5,
-      cornerRadius: 12,
-    }),
-  );
+  if (backgroundImage) {
+    layer.add(
+      new Konva.Image({
+        image: backgroundImage,
+        x: 0,
+        y: 0,
+        width: pageW,
+        height: pageH,
+      }),
+    );
+  } else {
+    // Subtle outer border frame inside margins
+    layer.add(
+      new Konva.Rect({
+        x: MARGIN_PX - 12,
+        y: MARGIN_PX - 12,
+        width: pageW - (MARGIN_PX - 12) * 2,
+        height: pageH - (MARGIN_PX - 12) * 2,
+        stroke: "#e2e8f0",
+        strokeWidth: 1.5,
+        cornerRadius: 12,
+      }),
+    );
+  }
 
   const titleText = (state.title || "Sticker Reward Chart").trim();
   const rewardWord = (state.rewardLabel || "TREAT").trim().toUpperCase();
@@ -68,7 +81,7 @@ export function renderKonvaPage(
     // Optional Child Name Line under the title on the left
     if (state.showName) {
       const nameVal = (state.name || "").trim();
-      const lineWidth = layout.isLandscape ? 250 : 200;
+      const lineWidth = layout.isLandscape ? 450 : 400;
       const labelWidth = 52;
       const blockX = MARGIN_PX;
       const baselineY = MARGIN_PX + 80;
@@ -99,14 +112,16 @@ export function renderKonvaPage(
       );
 
       if (nameVal) {
+        const textSize = layout.isLandscape ? 40 : 36;
+
         layer.add(
           new Konva.Text({
             x: blockX + labelWidth + 6,
-            y: baselineY - 18,
+            y: baselineY - textSize * 0.9,
             width: lineWidth - 10,
             text: nameVal,
-            fontSize: 17,
-            fontFamily: "Inter, sans-serif",
+            fontSize: textSize,
+            fontFamily: "DynaPuff, Inter, sans-serif",
             fontStyle: "bold",
             fill: "#0f172a",
             ellipsis: true,

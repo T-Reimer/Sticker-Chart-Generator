@@ -1,6 +1,6 @@
 # Sticker Reward Chart Generator
 
-Create a printable sticker reward chart in your browser. Customize the chart title, sticker layout, and reward stages, then print it or download it as a PNG.
+Create a printable sticker reward chart in your browser. Customize the chart title, background image, sticker layout, and reward stages, then print it or download it as a PNG.
 
 ## Try it
 

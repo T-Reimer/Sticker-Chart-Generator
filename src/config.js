@@ -2,6 +2,13 @@
 export const LOGICAL_DPI = 96;
 export const EXPORT_PIXEL_RATIO = 300 / LOGICAL_DPI;
 export const MARGIN_PX = 48;
+export const BACKGROUND_IMAGES = [
+  {
+    id: "tropical",
+    label: "Tropical foliage",
+    src: new URL("../background/background-1.jpeg", import.meta.url).href,
+  },
+];
 
 export function clamp(val, min, max, fallback) {
   const num = Number(val);
@@ -16,6 +23,7 @@ export function createDefaultState() {
     title: "Super Star Chart",
     name: "",
     showName: true,
+    backgroundImage: "none",
     diameterIn: defaultDiameter,
     autoSpacing: true,
     spacingIn: Number((defaultDiameter * 0.5).toFixed(2)),

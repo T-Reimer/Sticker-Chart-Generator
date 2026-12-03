@@ -1,4 +1,9 @@
-import { EXPORT_PIXEL_RATIO, clamp, createDefaultState } from "./config.js";
+import {
+  BACKGROUND_IMAGES,
+  EXPORT_PIXEL_RATIO,
+  clamp,
+  createDefaultState,
+} from "./config.js";
 import { buildPaginatedLayout } from "./layout.js";
 import { renderKonvaPage } from "./renderer.js";
 
@@ -6,6 +11,7 @@ import { renderKonvaPage } from "./renderer.js";
 let activeStages = [];
 
 let state = createDefaultState();
+const backgroundImages = new Map();
 
 // DOM element cache
 const dom = {
@@ -20,6 +26,8 @@ const dom = {
   btnOrientPortrait: document.getElementById("btn-orient-portrait"),
   inputTitle: document.getElementById("input-title"),
   inputName: document.getElementById("input-name"),
+  selectBackgroundImage: document.getElementById("select-background-image"),
+  backgroundImageError: document.getElementById("background-image-error"),
   checkShowName: document.getElementById("check-show-name"),
   badgeGridFit: document.getElementById("badge-grid-fit"),
   rangeDiameter: document.getElementById("range-diameter"),
@@ -44,6 +52,56 @@ const dom = {
   dynamicPageRule: document.getElementById("dynamic-page-rule"),
 };
 
+function populateBackgroundOptions() {
+  const noneOption = document.createElement("option");
+  noneOption.value = "none";
+  noneOption.textContent = "None";
+  dom.selectBackgroundImage.replaceChildren(noneOption);
+
+  BACKGROUND_IMAGES.forEach(({ id, label }) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = label;
+    dom.selectBackgroundImage.appendChild(option);
+  });
+}
+
+async function preloadBackgroundImages() {
+  const failedImages = [];
+
+  await Promise.all(
+    BACKGROUND_IMAGES.map(
+      (background) =>
+        new Promise((resolve) => {
+          const image = new Image();
+          image.onload = () => {
+            backgroundImages.set(background.id, image);
+            resolve();
+          };
+          image.onerror = () => {
+            failedImages.push(background);
+            resolve();
+          };
+          image.src = background.src;
+        }),
+    ),
+  );
+
+  failedImages.forEach(({ id }) => {
+    const option = Array.from(dom.selectBackgroundImage.options).find(
+      (candidate) => candidate.value === id,
+    );
+    if (option) option.disabled = true;
+  });
+
+  if (failedImages.length) {
+    dom.backgroundImageError.textContent = `Unable to load ${failedImages
+      .map(({ label }) => label)
+      .join(", ")} background image${failedImages.length === 1 ? "" : "s"}.`;
+    dom.backgroundImageError.classList.remove("hidden");
+  }
+}
+
 // Synchronize spacing when Auto (1/2 circle) is active
 function syncSpacingWithDiameter() {
   if (state.autoSpacing) {
@@ -57,6 +115,7 @@ function syncSpacingWithDiameter() {
 function syncControlsFromState() {
   dom.inputTitle.value = state.title;
   dom.inputName.value = state.name;
+  dom.selectBackgroundImage.value = state.backgroundImage;
   dom.checkShowName.checked = state.showName;
   dom.inputName.disabled = !state.showName;
   dom.inputName.classList.toggle("opacity-50", !state.showName);
@@ -105,6 +164,10 @@ function renderAllPages() {
   const layout = buildPaginatedLayout(state);
   const totalPages = layout.pages.length;
   const scale = computeViewportScale(layout.pageW, layout.pageH);
+  const backgroundImage =
+    state.backgroundImage === "none"
+      ? null
+      : backgroundImages.get(state.backgroundImage);
 
   layout.pages.forEach((pageData) => {
     const wrapper = document.createElement("div");
@@ -136,6 +199,7 @@ function renderAllPages() {
       totalPages,
       scale,
       state,
+      backgroundImage,
     );
     activeStages.push(stage);
   });
@@ -326,6 +390,11 @@ function bindEvents() {
     renderAllPages();
   });
 
+  dom.selectBackgroundImage.addEventListener("change", (e) => {
+    state.backgroundImage = e.target.value;
+    renderAllPages();
+  });
+
   dom.checkShowName.addEventListener("change", (e) => {
     state.showName = e.target.checked;
     dom.inputName.disabled = !state.showName;
@@ -487,6 +556,8 @@ function waitForPageResources() {
 
 // Initialize app
 async function init() {
+  populateBackgroundOptions();
+  await preloadBackgroundImages();
   syncControlsFromState();
   renderStagesList();
   bindEvents();
